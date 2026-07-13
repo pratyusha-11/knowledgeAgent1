@@ -1,0 +1,340 @@
+{
+  "name": "Knowledge Agent 1 - groq",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c432d8f7-c54a-462e-9dd8-ee49574f0349",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "position": [
+        976,
+        496
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "jaAyUgTFT9Lp8TTF",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "937ca3ac-6f05-4ae7-83b0-bb85ee6c2f24",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "position": [
+        992,
+        224
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "content": "### 📚 Load Data Flow",
+        "height": 460,
+        "width": 700,
+        "color": 7
+      },
+      "id": "d5424d37-6fda-4ffa-bf4e-76329050a4ea",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key",
+          "cachedResultName": "vector_store_key"
+        }
+      },
+      "id": "37748953-efbe-4f77-a9d9-e89d2dd57a97",
+      "name": "Insert Data to Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        720,
+        64
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "knowledge_base",
+        "toolDescription": "Use this knowledge base to answer questions from the user",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "e3687ece-e275-4b0b-b176-0e8267a96ef2",
+      "name": "Query Data Tool",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        1680,
+        336
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0e5d2495-f383-496f-a3a0-06dbf0a7fb29",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1600,
+        48
+      ],
+      "typeVersion": 2,
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "notes": "You are an AI document assistant.\n\nAlways use the \"knowledge_base\" tool whenever the user asks about uploaded documents.\n\nThe tool returns documents with:\n- pageContent\n- metadata\n\nTreat pageContent as the document text.\n\nIgnore metadata unless the user explicitly asks for metadata.\n\nWhen multiple chunks are returned, combine the pageContent from all chunks before answering.\n\nNever say \"no document was provided\" if the knowledge_base tool returns results.\n\nBase your answer only on the retrieved content."
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "aa3434b2-052a-4e8b-938b-f979a607a1a1",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        1344,
+        96
+      ],
+      "webhookId": "4091fa09-fb9a-4039-9411-7104d213f601",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "formTitle": "PDF Rag chatbot",
+        "formDescription": "Upload Your File here",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Upload",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        496,
+        80
+      ],
+      "id": "679add19-507e-4fd1-9124-ee2e87e0a749",
+      "name": "On form submission",
+      "webhookId": "04c8a446-8813-488b-afae-9640bc9cac3f"
+    },
+    {
+      "parameters": {
+        "content": "### 🐕 2. Retriever Flow",
+        "height": 460,
+        "width": 680,
+        "color": 7
+      },
+      "id": "178f66aa-037d-408a-89fc-b0e025b3034f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1264,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 Overall Workflow\n\nUpload documents.\nConvert documents into embeddings.\nStore embeddings in the vector database.\nUser asks a question.\nRetrieve relevant document chunks.\nAI generates an answer using retrieved context.",
+        "height": 272,
+        "width": 320,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1968,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "d3f45913-5d16-482b-ac63-8d1ebd80941f",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "🤖 Retriever Flow\n\nThis flow answers user queries using Retrieval-Augmented Generation (RAG).\n\nReceives the user's question.\nSearches the vector database.\nGenerates an AI response based on retrieved documents.",
+        "height": 256,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1968,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "71b668ae-dc7c-4c91-91d5-5a83bf94fe43",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "Converts document text into vector embeddings.\nSimilar documents generate similar vectors.\nEnables semantic search instead of keyword matching.",
+        "height": 112,
+        "width": 416,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        512,
+        496
+      ],
+      "typeVersion": 1,
+      "id": "38f651d8-6373-49c8-98ac-dc0049881ad5",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1664,
+        224
+      ],
+      "id": "69a296cd-b5e6-4dd9-9fba-974cecbbf9b0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        256
+      ],
+      "id": "f7ea12b3-2bc2-42e1-b51a-55f36951ae81",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "3wn4gBItXZSTgiyE",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Query Data Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Query Data Tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3d3ae44b-7d97-49f0-8374-4e5f08fe1f19",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d69a814c6cc9f63558eba6d345b19a354c43047d63082b4bc53a1399a02de87b"
+  },
+  "nodeGroups": [],
+  "id": "zhEdCoMgwgUrarPa",
+  "tags": []
+}
