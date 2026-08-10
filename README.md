@@ -1,122 +1,111 @@
-# Knowledge Agent
+# 📚 Knowledge Agent
 
-A simple **Retrieval-Augmented Generation (RAG)** application that lets users upload PDF documents and ask questions based on their content.
+A simple Retrieval-Augmented Generation (RAG) application that lets users upload PDF documents and ask questions based on their content.
 
-The backend extracts text from PDFs, splits it into chunks, converts the chunks into embeddings, stores them in ChromaDB, retrieves relevant information for a question, and uses Groq to generate a concise answer.
+The system retrieves relevant information from the uploaded document and uses an LLM to generate a concise, grounded answer instead of relying only on the model's general knowledge.
 
-## Current Status
+## ✨ Features
 
-**Backend:** Complete
-**Frontend:** In progress
+* 📄 Upload PDF documents
+* ✂️ Split documents into overlapping text chunks
+* 🧠 Generate semantic embeddings
+* 🔎 Perform vector similarity search
+* 📌 Restrict retrieval to the uploaded document
+* 🎯 Filter low-relevance results
+* 🤖 Generate answers using Groq
+* 📚 Return source document and page information
+* 💻 React-based web interface
+* ⚡ FastAPI backend
 
-## Tech Stack
-
-* **Python** — Backend language
-* **FastAPI** — REST API
-* **PyPDF** — PDF text extraction
-* **Sentence Transformers** — Text embeddings
-* **ChromaDB** — Local vector database
-* **Groq** — LLM for answer generation
-
-## How It Works
+## 🏗️ Architecture
 
 ```text
-PDF
- │
- ▼
-Text Extraction
- │
- ▼
-Text Chunking
- │
- ▼
-Sentence Transformers
- │
- ▼
-Embeddings
- │
- ▼
-ChromaDB
- │
- ▼
-Similarity Search
- │
- ▼
-Relevant Chunks
- │
- ▼
-Groq LLM
- │
- ▼
-Final Answer + Sources
+                    PDF
+                     │
+                     ▼
+              Text Extraction
+                     │
+                     ▼
+              Text Chunking
+                     │
+                     ▼
+          Sentence Transformer
+                     │
+                     ▼
+                Embeddings
+                     │
+                     ▼
+                 ChromaDB
+                     │
+                     ▼
+              Similarity Search
+                     │
+                     ▼
+             Relevant Chunks
+                     │
+                     ▼
+             Groq / Llama 3.3
+                     │
+                     ▼
+          Grounded Answer + Sources
 ```
 
-## Backend Features
+## 🛠️ Tech Stack
 
-### 1. PDF Upload
+| Technology                | Purpose                     |
+| ------------------------- | --------------------------- |
+| **React + Vite**          | Frontend                    |
+| **FastAPI**               | Backend API                 |
+| **PyPDF**                 | PDF text extraction         |
+| **Sentence Transformers** | Text embeddings             |
+| **ChromaDB**              | Vector database             |
+| **Groq**                  | LLM-based answer generation |
 
-The API accepts PDF files and extracts their text using PyPDF.
+The project intentionally uses a small, understandable stack rather than adding unnecessary frameworks.
 
-```http
-POST /upload
-```
+## 🔄 How It Works
 
-The extracted content is split into smaller chunks and stored in ChromaDB.
+### 1. Upload
 
-### 2. Text Chunking
+The user uploads a PDF through the React frontend.
 
-Documents are divided into chunks of approximately **600 words** with **100 words of overlap**.
+### 2. Extract
 
-The overlap helps preserve context between neighboring chunks.
+FastAPI receives the PDF and extracts its text using PyPDF.
 
-### 3. Embeddings
+### 3. Chunk
 
-Each document chunk is converted into a numerical vector using:
+The extracted text is divided into smaller overlapping chunks while preserving page information.
+
+### 4. Embed
+
+Each chunk is converted into a semantic vector using:
 
 ```text
 all-MiniLM-L6-v2
 ```
 
-These vectors represent the semantic meaning of the text.
+### 5. Store
 
-### 4. Vector Search
+The embeddings and associated metadata are stored in ChromaDB.
 
-When a user asks a question, the question is also converted into an embedding.
+### 6. Retrieve
 
-ChromaDB then finds the most semantically relevant document chunks.
+When the user asks a question, the question is converted into an embedding and compared with the stored document embeddings.
 
-```http
-POST /search
-```
+Only relevant chunks from the selected document are considered.
 
-### 5. Answer Generation
+### 7. Generate
 
-The retrieved chunks are passed to the Groq LLM as context.
+The retrieved context is passed to the Groq-hosted LLM.
 
-The model is instructed to answer using only the retrieved document content.
+The model is instructed to answer using only the retrieved document context.
 
-```http
-POST /ask
-```
+### 8. Return
 
-The response contains:
+The frontend displays the generated answer together with source information.
 
-* Generated answer
-* Source document
-* Source page
-* Chunk information
-
-## API Endpoints
-
-| Method | Endpoint  | Purpose                               |
-| ------ | --------- | ------------------------------------- |
-| GET    | `/`       | Check that the API is running         |
-| GET    | `/health` | Health check                          |
-| POST   | `/upload` | Upload and process a PDF              |
-| POST   | `/search` | Retrieve relevant document chunks     |
-| POST   | `/ask`    | Ask a question and generate an answer |
-
-## Project Structure
+## 📁 Project Structure
 
 ```text
 knowledgeAgent1/
@@ -125,144 +114,158 @@ knowledgeAgent1/
 │   ├── main.py
 │   ├── rag.py
 │   ├── requirements.txt
-│   └── chroma_db/          # Generated locally
+│   └── .gitignore
 │
-├── frontend/               # Coming next
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
 │
-├── .env                    # Local API key
+├── screenshots/
+├── documents/
 ├── .gitignore
-└── README.md
+├── README.md
+└── LICENSE
 ```
 
-## Setup
+## 🚀 Running Locally
 
-### 1. Clone the repository
+### Backend
 
-```bash
-git clone <repository-url>
-cd knowledgeAgent1
-```
-
-### 2. Create the backend virtual environment
+Navigate to the backend:
 
 ```bash
 cd backend
+```
 
+Create a virtual environment:
+
+```bash
 python -m venv venv
 ```
 
-### 3. Activate the environment
+Activate it on Windows:
 
-Windows:
-
-```bash
-venv\Scripts\activate
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Configure the Groq API key
+Create a `.env` file and add:
 
-Create a `.env` file in the project root:
-
-```text
+```env
 GROQ_API_KEY=your_api_key_here
 ```
 
-Do not commit the `.env` file.
-
-### 6. Start the backend
-
-From the `backend` directory:
+Start FastAPI:
 
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
-The API will be available at:
+The API runs at:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-FastAPI's interactive API documentation is available at:
+Interactive API documentation:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-## Example Workflow
+### Frontend
 
-### Upload a PDF
+Open another terminal:
 
-Use:
-
-```http
-POST /upload
+```bash
+cd frontend
 ```
 
-The backend processes the document and stores its chunks in ChromaDB.
+Install dependencies:
 
-### Ask a question
-
-Use:
-
-```http
-POST /ask
+```bash
+npm install
 ```
 
-Example request:
+Start the development server:
 
-```json
-{
-  "query": "What is cloud computing?"
-}
+```bash
+npm run dev
 ```
 
-The backend:
+Open the URL displayed by Vite.
 
-1. Converts the question into an embedding.
-2. Searches ChromaDB.
-3. Retrieves the most relevant chunks.
-4. Sends those chunks to the Groq LLM.
-5. Generates a concise answer.
-6. Returns the answer with source information.
+## 🔌 API Endpoints
 
-## Environment Variables
+| Method | Endpoint  | Purpose                                   |
+| ------ | --------- | ----------------------------------------- |
+| GET    | `/`       | API status                                |
+| GET    | `/health` | Health check                              |
+| POST   | `/upload` | Upload and process a PDF                  |
+| POST   | `/search` | Retrieve relevant chunks                  |
+| POST   | `/ask`    | Generate an answer from retrieved context |
 
-| Variable       | Description                         |
-| -------------- | ----------------------------------- |
-| `GROQ_API_KEY` | API key used to access the Groq LLM |
+## 🧪 Example Workflow
 
-## Current Limitations
+```text
+1. Start the FastAPI backend
+2. Start the React frontend
+3. Upload a PDF
+4. Wait for document processing
+5. Ask a question
+6. Retrieve relevant document chunks
+7. Generate a grounded answer
+8. Display the answer and sources
+```
 
-* Currently focused on PDF documents.
-* ChromaDB is stored locally.
-* The frontend is not yet implemented.
-* Authentication is not currently included.
-* Documents are currently managed through the local vector database.
+## 🔐 Environment Variables
 
-## Roadmap
+| Variable       | Description                            |
+| -------------- | -------------------------------------- |
+| `GROQ_API_KEY` | API key used for LLM answer generation |
 
-* [x] FastAPI backend
-* [x] PDF text extraction
-* [x] Text chunking
-* [x] Embedding generation
-* [x] ChromaDB vector storage
-* [x] Semantic retrieval
-* [x] Groq answer generation
-* [x] Source/page tracking
-* [ ] React frontend
-* [ ] PDF upload interface
-* [ ] Chat interface
-* [ ] Frontend source display
-* [ ] Error handling and final testing
-* [ ] Final documentation
+Never commit `.env` or API keys to GitHub.
 
-## Goal
+## 📸 Screenshots
 
-The goal of this project is to build a **simple and understandable RAG system** where every major component can be understood and explained rather than relying on unnecessary infrastructure or services.
+### Document Upload
+
+![Document Upload](screenshots/upload.png)
+
+### Question & Answer
+
+![Question and Answer](screenshots/question-answer.png)
+
+### Source Information
+
+![Sources](screenshots/source.png)
+
+## 🎯 Project Goal
+
+The goal of this project was to understand and implement the core RAG pipeline from document ingestion to grounded answer generation using a small and understandable technology stack.
+
+Rather than treating an LLM as a standalone chatbot, the system first retrieves information from the user's document and then uses that information as context for answer generation.
+
+## 🔮 Future Improvements
+
+* Support additional document formats
+* Improve retrieval and reranking
+* Add conversation history
+* Add document management
+* Add automated evaluation of retrieval quality
+* Deploy the application
+
+## 👩‍💻 Author
+
+**Pratyusha Nalavade**
+
+GitHub:
+https://github.com/pratyusha-11
