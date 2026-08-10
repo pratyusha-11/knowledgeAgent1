@@ -13,6 +13,9 @@ from rag import (
 
 
 app = FastAPI(title="Knowledge Agent API")
+
+current_filename = None
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -70,6 +73,8 @@ async def upload_pdf(file: UploadFile = File(...)):
         chunks,
         file.filename
     )
+    global current_filename
+    current_filename = file.filename
 
     return {
         "filename": file.filename,
@@ -95,8 +100,12 @@ def search(request: SearchRequest):
 @app.post("/ask")
 def ask(request: SearchRequest):
 
-    result = generate_answer(
-        request.query
-    )
+    if current_filename is None:
+        return {
+            "error": "Please upload a document first."
+        }
 
-    return result
+    return generate_answer(
+        request.query,
+        current_filename
+    )
