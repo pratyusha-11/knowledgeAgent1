@@ -2,6 +2,7 @@ from fastapi import FastAPI, UploadFile, File
 from pydantic import BaseModel
 from pypdf import PdfReader
 import io
+from fastapi.middleware.cors import CORSMiddleware
 
 from rag import (
     create_chunks,
@@ -12,6 +13,13 @@ from rag import (
 
 
 app = FastAPI(title="Knowledge Agent API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class SearchRequest(BaseModel):

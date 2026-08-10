@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #1f2937;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  padding: 50px 20px 35px;
+  text-align: center;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 36px;
+}
+
+.header p {
+  margin-top: 10px;
+  color: #6b7280;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: 35px auto;
+}
+
+.upload-card,
+.chat-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.upload-row,
+.question-row {
+  display: flex;
+  gap: 12px;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: #6366f1;
+}
+
+input[type="file"] {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #111827;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #374151;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-bottom: 0;
+  color: #4b5563;
+}
+
+.answer {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 10px;
+}
+
+.answer h3,
+.sources h3 {
+  margin-top: 0;
+}
+
+.answer p {
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+.sources {
+  margin-top: 25px;
+}
+
+.source {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  margin-top: 8px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.source span {
+  color: #6b7280;
+}
+
+@media (max-width: 650px) {
+  .upload-row,
+  .question-row {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  .source {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
