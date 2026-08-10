@@ -35,7 +35,8 @@ chroma_client = chromadb.PersistentClient(
 )
 
 collection = chroma_client.get_or_create_collection(
-    name="knowledge_base"
+    name="knowledge_base",
+    metadata={"hnsw:space": "cosine"}
 )
 
 
@@ -114,34 +115,58 @@ def store_chunks(chunks, filename):
 # Search
 # -----------------------------
 
-def search_chunks(query, top_k=2):
+def search_chunks(query, filename, top_k=3, distance_threshold=0.7):
 
     query_embedding = embedding_model.encode(query).tolist()
 
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=top_k
+        n_results=top_k,
+        where={
+            "filename": filename
+        },
+        include=["documents", "metadatas", "distances"]
     )
 
     documents = results["documents"][0]
     metadatas = results["metadatas"][0]
+    distances = results["distances"][0]
 
-    return [
-        {
-            "text": document,
-            "metadata": metadata
-        }
-        for document, metadata in zip(documents, metadatas)
-    ]
+    filtered_results = []
+
+    for document, metadata, distance in zip(
+        documents,
+        metadatas,
+        distances
+    ):
+
+        if distance <= distance_threshold:
+            filtered_results.append({
+                "text": document,
+                "metadata": metadata,
+                "distance": distance
+            })
+
+    return filtered_results
 
 
 # -----------------------------
 # Generate Answer
 # -----------------------------
 
-def generate_answer(query, top_k=2):
+def generate_answer(query, filename, top_k=3):
 
-    results = search_chunks(query, top_k)
+    results = search_chunks(
+        query,
+        filename,
+        top_k
+    )
+
+    if not results:
+        return {
+            "answer": "I couldn't find the answer in the uploaded documents.",
+            "sources": []
+        }
 
     context = "\n\n".join(
         result["text"]
@@ -154,6 +179,7 @@ You are a knowledge assistant.
 Answer the user's question using ONLY the provided context.
 
 Rules:
+
 - Answer directly and concisely.
 - Keep the answer to 2-4 sentences.
 - Do not repeat the context.
