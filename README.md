@@ -265,7 +265,7 @@ Rather than treating an LLM as a standalone chatbot, the system first retrieves 
 
 ## 👩‍💻 Author
 
-**Pratyusha Nalavade**
+**Pratyusha Nalavade (PT)**
 
 GitHub:
 https://github.com/pratyusha-11
